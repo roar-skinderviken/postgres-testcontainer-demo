@@ -12,7 +12,7 @@ import java.util.UUID
 @Entity
 @Table(name = "my_test_table")
 @Introspected
-data class DemoEntity(
+class DemoEntity(
 
     @Id
     val id: UUID = UUID.randomUUID(),

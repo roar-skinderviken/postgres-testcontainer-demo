@@ -1,15 +1,14 @@
 package no.javatec.demo
 
-import org.testcontainers.containers.PostgreSQLContainer
+import org.testcontainers.postgresql.PostgreSQLContainer
 
 object DbTestContainer {
-
-    private lateinit var instance: PostgreSQLContainer<Nothing>
+    private lateinit var instance: PostgreSQLContainer
 
     fun start() {
         if (::instance.isInitialized) return
 
-        instance = PostgreSQLContainer<Nothing>("postgres:14")
+        instance = PostgreSQLContainer("postgres:19")
         instance.start()
         System.setProperty("datasources.default.url", instance.jdbcUrl)
         System.setProperty("datasources.default.username", instance.username)

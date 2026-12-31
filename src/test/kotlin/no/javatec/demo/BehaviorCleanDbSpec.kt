@@ -6,9 +6,12 @@ import io.micronaut.transaction.SynchronousTransactionManager
 import io.micronaut.transaction.support.DefaultTransactionDefinition
 import jakarta.inject.Inject
 import jakarta.persistence.EntityManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-abstract class BehaviorCleanDbSpec(body: BehaviorSpec.() -> Unit = {}) : BehaviorSpec(body) {
-
+abstract class BehaviorCleanDbSpec(
+    body: BehaviorSpec.() -> Unit = {},
+) : BehaviorSpec(body) {
     @Inject
     lateinit var entityManager: EntityManager
 
@@ -16,15 +19,17 @@ abstract class BehaviorCleanDbSpec(body: BehaviorSpec.() -> Unit = {}) : Behavio
     lateinit var transactionManager: SynchronousTransactionManager<Any>
 
     override suspend fun beforeContainer(testCase: TestCase) {
-        transactionManager.getTransaction(DefaultTransactionDefinition()).also { tx ->
+        withContext(Dispatchers.IO) {
+            transactionManager.getTransaction(DefaultTransactionDefinition()).also { tx ->
 
-            entityManager
-                .createQuery("delete from DemoEntity")
-                .executeUpdate()
+                entityManager
+                    .createQuery("delete from DemoEntity")
+                    .executeUpdate()
 
-            entityManager.clear()
+                entityManager.clear()
 
-            transactionManager.commit(tx)
+                transactionManager.commit(tx)
+            }
         }
     }
 
